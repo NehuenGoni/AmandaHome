@@ -8,6 +8,7 @@ import { useAdminProducts } from "@/hooks/admin/useAdminProducts";
 import { ApiError } from "@/lib/apiClient";
 import { lookupStoreProduct } from "@/lib/storeSalesApi";
 import { capitalizeFirst } from "@/lib/text";
+import { sortedVariantRows } from "@/lib/variantRows";
 
 const SEARCH_DEBOUNCE_MS = 350;
 
@@ -109,29 +110,27 @@ export function PosProductSearch({ onSelect }: PosProductSearchProps) {
 
       {showResults && (
         <div className="flex max-h-[28rem] flex-col divide-y divide-border overflow-y-auto rounded-2xl border border-border bg-surface">
-          {data.items.flatMap((product) =>
-            product.variants.map((variant) => {
-              const outOfStock = variant.stock <= 0;
-              return (
-                <button
-                  key={variant.sku}
-                  type="button"
-                  disabled={outOfStock}
-                  onClick={() => pick(toLookup(product, variant))}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium text-text">{capitalizeFirst(product.name)}</span>
-                    <span className="block text-xs text-text-muted">
-                      {variant.attributeName}: {variant.attributeValue} · SKU {variant.sku} ·{" "}
-                      {outOfStock ? "sin stock" : `stock ${variant.stock}`}
-                    </span>
+          {sortedVariantRows(data.items).map(({ product, variant }) => {
+            const outOfStock = variant.stock <= 0;
+            return (
+              <button
+                key={variant.sku}
+                type="button"
+                disabled={outOfStock}
+                onClick={() => pick(toLookup(product, variant))}
+                className="flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-text">{capitalizeFirst(product.name)}</span>
+                  <span className="block text-xs text-text-muted">
+                    {variant.attributeName}: {variant.attributeValue} · SKU {variant.sku} ·{" "}
+                    {outOfStock ? "sin stock" : `stock ${variant.stock}`}
                   </span>
-                  <span className="shrink-0 font-medium tabular-nums text-text">{formatMoney(variant.price)}</span>
-                </button>
-              );
-            }),
-          )}
+                </span>
+                <span className="shrink-0 font-medium tabular-nums text-text">{formatMoney(variant.price)}</span>
+              </button>
+            );
+          })}
           {data.items.length === 0 && <p className="px-4 py-3 text-sm text-text-muted">Sin resultados.</p>}
         </div>
       )}

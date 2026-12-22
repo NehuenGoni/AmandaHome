@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/Input";
 import { useAdminProducts } from "@/hooks/admin/useAdminProducts";
 import { capitalizeFirst } from "@/lib/text";
+import { sortedVariantRows } from "@/lib/variantRows";
 
 export interface VariantSelection {
   product: Product;
@@ -54,21 +55,19 @@ export function ProductVariantPicker({ value, onChange, onClear }: ProductVarian
       </div>
       {search && (
         <div className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto rounded-xl border border-border">
-          {data?.items.map((product) =>
-            product.variants.map((variant) => (
-              <button
-                key={variant.sku}
-                type="button"
-                onClick={() => onChange({ product, variant })}
-                className="flex flex-col items-start px-4 py-2.5 text-left text-sm hover:bg-surface-alt"
-              >
-                <span className="font-medium text-text">{capitalizeFirst(product.name)}</span>
-                <span className="text-xs text-text-muted">
-                  {variant.attributeName}: {variant.attributeValue}, SKU {variant.sku}, stock {variant.stock}
-                </span>
-              </button>
-            )),
-          )}
+          {sortedVariantRows(data?.items ?? []).map(({ product, variant }) => (
+            <button
+              key={variant.sku}
+              type="button"
+              onClick={() => onChange({ product, variant })}
+              className="flex flex-col items-start px-4 py-2.5 text-left text-sm hover:bg-surface-alt"
+            >
+              <span className="font-medium text-text">{capitalizeFirst(product.name)}</span>
+              <span className="text-xs text-text-muted">
+                {variant.attributeName}: {variant.attributeValue}, SKU {variant.sku}, stock {variant.stock}
+              </span>
+            </button>
+          ))}
           {data && data.items.length === 0 && (
             <p className="px-4 py-3 text-sm text-text-muted">Sin resultados.</p>
           )}
