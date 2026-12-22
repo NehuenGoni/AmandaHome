@@ -76,4 +76,9 @@ describe("Register", () => {
 
     expect(await screen.findByText("Ya existe una cuenta con ese email")).toBeInTheDocument();
   });
+
+  it("ofrece mostrar la contraseña", () => {
+    renderRegister();
+    expect(screen.getByRole("button", { name: "Mostrar contraseña" })).toBeInTheDocument();
+  });
 });

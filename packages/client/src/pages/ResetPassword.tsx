@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { ApiError } from "@/lib/apiClient";
 import { resetPassword } from "@/lib/authApi";
@@ -46,9 +46,8 @@ export default function ResetPassword() {
   return (
     <AuthCard title="Elegí una nueva contraseña">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
+        <PasswordInput
           label="Nueva contraseña"
-          type="password"
           autoComplete="new-password"
           required
           minLength={8}

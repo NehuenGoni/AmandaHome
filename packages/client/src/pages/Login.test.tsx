@@ -67,4 +67,19 @@ describe("Login", () => {
       expect(authApi.login).toHaveBeenCalledWith({ email: "cliente@example.com", password: "supersecreto123" }),
     );
   });
+
+  it("permite mostrar y volver a ocultar la contraseña", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    const campo = screen.getByLabelText("Contraseña");
+    await user.type(campo, "supersecreto123");
+    expect(campo).toHaveAttribute("type", "password");
+
+    await user.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
+    expect(campo).toHaveAttribute("type", "text");
+    expect(campo).toHaveValue("supersecreto123");
+
+    await user.click(screen.getByRole("button", { name: "Ocultar contraseña" }));
+    expect(campo).toHaveAttribute("type", "password");
+  });
 });
