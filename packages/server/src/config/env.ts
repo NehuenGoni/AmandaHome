@@ -37,6 +37,10 @@ const envSchema = z.object({
   // no-reply sin Reply-To penaliza la entrega (cae más a spam).
   EMAIL_REPLY_TO: z.string().email().default("homedecoamanda@gmail.com"),
 
+  // Mail(s) del técnico que reciben avisos de errores críticos, separados por
+  // coma. Sin esta variable no se envía ningún aviso.
+  ALERT_EMAIL: z.string().optional(),
+
   // Cotización y carga de envíos vía API MiCorreo (Correo Argentino). Sin
   // estas variables se usa un proveedor simulado en dev/test y el precio de
   // respaldo configurado en el admin en producción.

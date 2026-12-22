@@ -1,10 +1,17 @@
 import express from "express";
 import mongoose from "mongoose";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { NotFoundError, ValidationError } from "../utils/AppError.js";
+import { reportCriticalError } from "../services/alertService.js";
 import { errorHandler } from "./errorHandler.js";
+
+vi.mock("../services/alertService.js", () => ({ reportCriticalError: vi.fn().mockResolvedValue(undefined) }));
+
+beforeEach(() => {
+  vi.mocked(reportCriticalError).mockClear();
+});
 
 function buildAppThatThrows(err: unknown) {
   const app = express();
@@ -79,5 +86,24 @@ describe("errorHandler", () => {
     const res = await request(buildAppThatThrows(new Error("boom inesperado"))).get("/boom");
     expect(res.status).toBe(500);
     expect(res.body.code).toBe("INTERNAL_ERROR");
+  });
+
+  it("avisa al técnico de un error 500 inesperado, con método y ruta", async () => {
+    const error = new Error("boom inesperado");
+    await request(buildAppThatThrows(error)).get("/boom");
+    expect(reportCriticalError).toHaveBeenCalledTimes(1);
+    expect(reportCriticalError).toHaveBeenCalledWith(
+      expect.stringContaining("/boom"),
+      expect.any(String),
+      error,
+      expect.objectContaining({ método: "GET", ruta: "/boom" }),
+    );
+  });
+
+  it("no avisa de errores esperados del cliente (404, validación, JWT, clave duplicada)", async () => {
+    await request(buildAppThatThrows(new NotFoundError("Producto no encontrado"))).get("/boom");
+    await request(buildAppThatThrows(new ValidationError("Datos inválidos"))).get("/boom");
+    await request(buildAppThatThrows(Object.assign(new Error("x"), { name: "JsonWebTokenError" }))).get("/boom");
+    expect(reportCriticalError).not.toHaveBeenCalled();
   });
 });

@@ -2,6 +2,7 @@ import type { ErrorRequestHandler } from "express";
 import { Error as MongooseError } from "mongoose";
 import { ZodError } from "zod";
 import { isProduction } from "../config/env.js";
+import { reportCriticalError } from "../services/alertService.js";
 import { AppError } from "../utils/AppError.js";
 
 interface MongoServerErrorLike extends Error {
@@ -23,6 +24,14 @@ function isMongoDuplicateKeyError(err: Error): err is MongoServerErrorLike {
   return err.name === "MongoServerError" && (err as MongoServerErrorLike).code === 11000;
 }
 
+/** Los 5xx son bugs o caídas de integraciones: se avisa al técnico (los 4xx son del cliente). */
+function reportServerError(err: unknown, method: string, path: string): void {
+  void reportCriticalError(`http:${method} ${path}`, `Error 500 en ${method} ${path}`, err, {
+    método: method,
+    ruta: path,
+  });
+}
+
 /**
  * Handler central: traduce errores de Zod y de Mongoose/Mongo a respuestas
  * consistentes, y nunca filtra detalles internos de errores no operacionales
@@ -30,6 +39,7 @@ function isMongoDuplicateKeyError(err: Error): err is MongoServerErrorLike {
  */
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof AppError) {
+    if (err.statusCode >= 500) reportServerError(err, req.method, req.path);
     const body: ErrorBody = { message: err.message, code: err.code, details: err.details };
     res.status(err.statusCode).json(body);
     return;
@@ -78,6 +88,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   }
 
   console.error("[error]", err);
+  reportServerError(err, req.method, req.path);
   const body: ErrorBody = {
     message: isProduction ? "Error interno del servidor" : err.message,
     code: "INTERNAL_ERROR",

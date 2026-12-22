@@ -44,6 +44,14 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
+type EmailFailureHandler = (to: string, subject: string, error: unknown) => void;
+let emailFailureHandler: EmailFailureHandler | undefined;
+
+/** Registra qué hacer cuando un envío falla (lo usa `alertService` para avisar al técnico). */
+export function setEmailFailureHandler(handler: EmailFailureHandler): void {
+  emailFailureHandler = handler;
+}
+
 let resendClient: Resend | undefined;
 
 function getResendClient(): Resend {
@@ -73,6 +81,7 @@ export async function sendEmail(params: SendEmailParams): Promise<void> {
     });
   } catch (err) {
     console.error("[email] error enviando email:", err);
+    emailFailureHandler?.(params.to, params.subject, err);
   }
 }
 
