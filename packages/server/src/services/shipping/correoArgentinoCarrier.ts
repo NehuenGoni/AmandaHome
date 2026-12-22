@@ -1,6 +1,7 @@
 import { findProvince, pesosToCents, type ShippingAgency, type ShippingTrackingEvent } from "@amanda/shared";
 import { env, isCorreoArgentinoConfigured } from "../../config/env.js";
 import { BadRequestError, ServiceUnavailableError } from "../../utils/AppError.js";
+import { reportCriticalError } from "../alertService.js";
 import type {
   CarrierItemPackage,
   CarrierPackage,
@@ -42,6 +43,17 @@ let cachedToken: { token: string; expiresAt: number } | undefined;
 /** Comparte el pedido de token en curso para no autenticar dos veces si llegan varias cotizaciones juntas. */
 let pendingToken: Promise<string> | undefined;
 
+/**
+ * Avisa al técnico de una falla de la integración. Una clave por tipo de falla,
+ * así el throttle no oculta fallas distintas. El contexto nunca lleva credenciales.
+ */
+function reportMiCorreo(kind: string, title: string, context: Record<string, string>): void {
+  void reportCriticalError(`micorreo:${kind}`, `MiCorreo: ${title}`, new Error(title), {
+    ambiente: env.MICORREO_ENV,
+    ...context,
+  });
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
@@ -51,7 +63,9 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (err) {
     const cause = err instanceof Error ? (err.cause ?? err.message) : err;
-    console.error(`[correo-argentino] falló la llamada a ${new URL(url).pathname}:`, cause);
+    const path = new URL(url).pathname;
+    console.error(`[correo-argentino] falló la llamada a ${path}:`, cause);
+    reportMiCorreo("network", "no se pudo contactar a Correo Argentino", { endpoint: path, detalle: String(cause) });
     throw new ServiceUnavailableError("No se pudo contactar a Correo Argentino");
   } finally {
     clearTimeout(timeout);
@@ -73,6 +87,11 @@ async function requestToken(): Promise<string> {
     console.error(
       `[correo-argentino] auth falló: HTTP ${res.status} (env=${env.MICORREO_ENV}, user=${env.MICORREO_USER ? "set" : "MISSING"}, password=${env.MICORREO_PASSWORD ? "set" : "MISSING"}) ${body.slice(0, 200)}`,
     );
+    reportMiCorreo("auth", "falló la autenticación", {
+      endpoint: "/token",
+      status: String(res.status),
+      respuesta: body.slice(0, 200),
+    });
     throw new ServiceUnavailableError("No se pudo autenticar con Correo Argentino");
   }
 
@@ -281,6 +300,12 @@ export const correoArgentinoCarrier: ShippingCarrier = {
 
     if (!res.ok) {
       const message = await readErrorMessage(res);
+      reportMiCorreo("quote", "falló la cotización de envío", {
+        endpoint: "/rates",
+        status: String(res.status),
+        destino: input.postalCodeDestination,
+        respuesta: message ?? "",
+      });
       throw new ServiceUnavailableError(
         message ? `Correo Argentino no pudo cotizar: ${message}` : "No se pudo cotizar el envío con Correo Argentino",
       );
@@ -298,6 +323,7 @@ export const correoArgentinoCarrier: ShippingCarrier = {
         etaMaxDays: toEtaDays(r.deliveryTimeMax),
       }));
     if (rates.length === 0) {
+      reportMiCorreo("quote", "no devolvió tarifas", { endpoint: "/rates", destino: input.postalCodeDestination });
       throw new ServiceUnavailableError("Correo Argentino no devolvió tarifas para este destino");
     }
 
@@ -317,6 +343,11 @@ export const correoArgentinoCarrier: ShippingCarrier = {
     const params = new URLSearchParams({ customerId: env.MICORREO_CUSTOMER_ID ?? "", provinceCode });
     const res = await correoFetch(`/agencies?${params.toString()}`, { method: "GET" });
     if (!res.ok) {
+      reportMiCorreo("agencies", "falló la consulta de sucursales", {
+        endpoint: "/agencies",
+        status: String(res.status),
+        provincia: provinceCode,
+      });
       throw new ServiceUnavailableError("No se pudieron obtener las sucursales de Correo Argentino");
     }
 
@@ -401,6 +432,12 @@ export const correoArgentinoCarrier: ShippingCarrier = {
 
     const message = await readErrorMessage(res);
     if (message && /ya fue importada/i.test(message)) return;
+    reportMiCorreo("import", "falló el despacho de un pedido", {
+      endpoint: "/shipping/import",
+      status: String(res.status),
+      pedido: String(order.orderNumber),
+      respuesta: message ?? "",
+    });
     throw new ServiceUnavailableError(
       message ? `Correo Argentino rechazó el envío: ${message}` : "No se pudo cargar el envío en Correo Argentino",
     );
@@ -417,6 +454,11 @@ export const correoArgentinoCarrier: ShippingCarrier = {
     const params = new URLSearchParams({ shippingId: trackingNumber });
     const res = await correoFetch(`/shipping/tracking?${params.toString()}`, { method: "GET" });
     if (!res.ok) {
+      reportMiCorreo("tracking", "falló la consulta de seguimiento", {
+        endpoint: "/shipping/tracking",
+        status: String(res.status),
+        seguimiento: trackingNumber,
+      });
       throw new ServiceUnavailableError("No se pudo consultar el seguimiento en Correo Argentino");
     }
 

@@ -9,6 +9,9 @@ const envMockState = vi.hoisted(() => ({
   MICORREO_ENV: "test" as const,
 }));
 
+const reportCriticalError = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+vi.mock("../alertService.js", () => ({ reportCriticalError }));
+
 vi.mock("../../config/env.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../config/env.js")>();
   return {
@@ -30,7 +33,7 @@ async function importFreshCarrier() {
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
+  return { ok: status >= 200 && status < 300, status, json: async () => body, text: async () => JSON.stringify(body) } as Response;
 }
 
 const tokenResponse = () =>
@@ -478,6 +481,113 @@ describe("correoArgentinoCarrier", () => {
       vi.stubGlobal("fetch", fetchMock);
 
       await expect(carrier.track("TN123")).resolves.toEqual([]);
+    });
+  });
+
+  describe("avisos al técnico cuando MiCorreo falla", () => {
+    const reportedKeys = () => reportCriticalError.mock.calls.map(([key]) => key as string);
+    const reportedContext = () => JSON.stringify(reportCriticalError.mock.calls.map(([, , , context]) => context));
+
+    it("avisa si falla la autenticación, con el status y sin credenciales", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(jsonResponse({ message: "Unauthorized" }, 401)));
+
+      await expect(carrier.quote(quoteInput())).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:auth"]);
+      expect(reportedContext()).toContain("401");
+      expect(reportedContext()).not.toContain("pass");
+    });
+
+    it("avisa si no se puede contactar a Correo Argentino", async () => {
+      const carrier = await importFreshCarrier();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+
+      await expect(carrier.quote(quoteInput())).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:network"]);
+      expect(reportedContext()).toContain("/token");
+    });
+
+    it("avisa si falla la cotización", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(jsonResponse({ message: "CP inválido" }, 400)),
+      );
+
+      await expect(carrier.quote(quoteInput())).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:quote"]);
+      expect(reportedContext()).toContain("400");
+      expect(reportedContext()).toContain("CP inválido");
+    });
+
+    it("avisa si MiCorreo no devuelve tarifas", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(ratesResponse({ rates: [] })));
+
+      await expect(carrier.quote(quoteInput())).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:quote"]);
+    });
+
+    it("avisa si falla la consulta de sucursales", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(jsonResponse({}, 400)));
+
+      await expect(carrier.listAgencies("B")).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:agencies"]);
+      expect(reportedContext()).toContain("B");
+    });
+
+    it("avisa si MiCorreo rechaza el despacho, con el número de pedido", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(jsonResponse({ message: "Dirección inválida" }, 400)),
+      );
+
+      await expect(carrier.importShipment(shipmentInput(buildOrder({ orderNumber: 77 })))).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:import"]);
+      expect(reportedContext()).toContain("77");
+      expect(reportedContext()).toContain("Dirección inválida");
+    });
+
+    it("avisa si falla el seguimiento", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(jsonResponse({}, 400)));
+
+      await expect(carrier.track("TN123")).rejects.toThrow();
+
+      expect(reportedKeys()).toEqual(["micorreo:tracking"]);
+      expect(reportedContext()).toContain("TN123");
+    });
+
+    it("no avisa cuando todo sale bien", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(ratesResponse()));
+
+      await carrier.quote(quoteInput());
+
+      expect(reportCriticalError).not.toHaveBeenCalled();
+    });
+
+    it("no avisa de errores propios de validación (peso excedido) ni de un pedido ya importado", async () => {
+      const carrier = await importFreshCarrier();
+      vi.stubGlobal("fetch", vi.fn());
+      await expect(carrier.quote(quoteInput({ weight: 30_000 }))).rejects.toThrow();
+
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValueOnce(tokenResponse()).mockResolvedValueOnce(jsonResponse({ message: "La orden ya fue importada" }, 400)),
+      );
+      await carrier.importShipment(shipmentInput(buildOrder()));
+
+      expect(reportCriticalError).not.toHaveBeenCalled();
     });
   });
 });
