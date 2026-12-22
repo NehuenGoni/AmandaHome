@@ -21,9 +21,10 @@ import type {
   StoreSalesSummaryQuery,
 } from "../validators/storeSaleValidators.js";
 import { computeTotals, requireOpenSession } from "./cashSessionService.js";
+import { notifyLowStock } from "./businessAlertService.js";
 import { decrementStock } from "./checkoutService.js";
 import { sendStoreSaleReceiptEmail } from "./email/emailService.js";
-import { recordMovements, returnStock } from "./inventoryService.js";
+import { recordMovements, returnStock, type StockChange } from "./inventoryService.js";
 import { getShippingSettings } from "./shippingSettingsService.js";
 
 const PAYMENT_LABELS: Record<StorePaymentMethod, string> = {
@@ -107,8 +108,9 @@ export async function createStoreSale(
 
   // Stock, venta y movimientos son todo o nada: si algo falla, el abort deja
   // el stock intacto y sin movimientos en el log.
+  let stockChanges: StockChange[] = [];
   const sale = await runInTransaction(async (txn) => {
-    const stockChanges = await decrementStock(decrements, txn);
+    stockChanges = await decrementStock(decrements, txn);
     const [created] = await StoreSale.create(
       [
         {
@@ -138,6 +140,8 @@ export async function createStoreSale(
     );
     return created!;
   });
+
+  void notifyLowStock(stockChanges);
 
   if (input.customer?.email) {
     void sendReceipt(sale, input.customer.email);

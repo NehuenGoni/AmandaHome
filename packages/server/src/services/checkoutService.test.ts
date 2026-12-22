@@ -2,6 +2,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 const mockPreferenceCreate = vi.fn();
 const envMockState = vi.hoisted(() => ({ isMercadoPagoConfigured: true }));
+const businessAlerts = vi.hoisted(() => ({ notifyLowStock: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("./businessAlertService.js", () => businessAlerts);
 
 vi.mock("mercadopago", () => ({
   MercadoPagoConfig: vi.fn().mockImplementation(() => ({})),
@@ -318,6 +320,59 @@ describe("createOrderFromCart", () => {
     } finally {
       envMockState.isMercadoPagoConfigured = true;
     }
+  });
+});
+
+describe("aviso de stock bajo al concretar la venta", () => {
+  it("evalúa el stock bajo con los cambios de stock una vez que la venta se concreta", async () => {
+    mockPreferenceCreate.mockResolvedValue({ id: "pref-lb", init_point: "https://mp.test/checkout" });
+    const { user, addressId } = await createUserWithAddress();
+    const { product, sku } = await createProductWithStock(5);
+    await Cart.create({ user: user._id, items: [{ product: product._id, variantSku: sku, quantity: 4 }] });
+
+    await createOrderFromCart(user._id.toString(), {
+      addressId,
+      shippingOptionId: "home:CP",
+      expectedShippingCost: await getShippingCost("home", [4]),
+    });
+
+    expect(businessAlerts.notifyLowStock).toHaveBeenCalledTimes(1);
+    expect(businessAlerts.notifyLowStock).toHaveBeenCalledWith([
+      expect.objectContaining({ product: product._id.toString(), variantSku: sku.toUpperCase(), previousStock: 5, newStock: 1 }),
+    ]);
+  });
+
+  it("no avisa si la venta no se concreta (sin stock suficiente)", async () => {
+    const { user, addressId } = await createUserWithAddress();
+    const { product, sku } = await createProductWithStock(1);
+    await Cart.create({ user: user._id, items: [{ product: product._id, variantSku: sku, quantity: 3 }] });
+
+    await expect(
+      createOrderFromCart(user._id.toString(), {
+        addressId,
+        shippingOptionId: "home:CP",
+        expectedShippingCost: await getShippingCost("home", [3]),
+      }),
+    ).rejects.toThrow();
+
+    expect(businessAlerts.notifyLowStock).not.toHaveBeenCalled();
+  });
+
+  it("no avisa si Mercado Pago falla y el stock se repone", async () => {
+    mockPreferenceCreate.mockRejectedValue(new Error("MP caído"));
+    const { user, addressId } = await createUserWithAddress();
+    const { product, sku } = await createProductWithStock(5);
+    await Cart.create({ user: user._id, items: [{ product: product._id, variantSku: sku, quantity: 4 }] });
+
+    await expect(
+      createOrderFromCart(user._id.toString(), {
+        addressId,
+        shippingOptionId: "home:CP",
+        expectedShippingCost: await getShippingCost("home", [4]),
+      }),
+    ).rejects.toThrow();
+
+    expect(businessAlerts.notifyLowStock).not.toHaveBeenCalled();
   });
 });
 

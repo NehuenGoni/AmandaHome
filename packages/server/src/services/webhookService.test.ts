@@ -11,6 +11,12 @@ vi.mock("mercadopago", () => ({
   MerchantOrder: vi.fn().mockImplementation(() => ({ get: mockMerchantOrderGet })),
 }));
 
+const businessAlerts = vi.hoisted(() => ({
+  notifyPaymentApproved: vi.fn().mockResolvedValue(undefined),
+  notifyPaymentWebhookFailed: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("./businessAlertService.js", () => businessAlerts);
+
 const mockImportOrderToCarrier = vi.fn().mockResolvedValue(undefined);
 vi.mock("./orderService.js", () => ({ importOrderToCarrier: mockImportOrderToCarrier }));
 
@@ -81,6 +87,37 @@ async function createOrderWithProduct(stockAfterCheckout = 3) {
 }
 
 describe("handlePaymentWebhook", () => {
+  it("avisa a la dueña cuando se acredita el pago, y una sola vez aunque la notificación se repita", async () => {
+    const { order } = await createOrderWithProduct();
+    mockPaymentGet.mockResolvedValue({ id: "pay-av", status: "approved", external_reference: order._id.toString() });
+
+    await handlePaymentWebhook("pay-av");
+    await handlePaymentWebhook("pay-av");
+
+    expect(businessAlerts.notifyPaymentApproved).toHaveBeenCalledTimes(1);
+    expect(businessAlerts.notifyPaymentApproved).toHaveBeenCalledWith({ orderNumber: 1, total: 500000 });
+  });
+
+  it("no avisa de un pago rechazado", async () => {
+    const { order } = await createOrderWithProduct();
+    mockPaymentGet.mockResolvedValue({ id: "pay-rej", status: "rejected", external_reference: order._id.toString() });
+
+    await handlePaymentWebhook("pay-rej");
+
+    expect(businessAlerts.notifyPaymentApproved).not.toHaveBeenCalled();
+    expect(businessAlerts.notifyPaymentWebhookFailed).not.toHaveBeenCalled();
+  });
+
+  it("avisa a la dueña si falla el procesamiento de la notificación, sin lanzar", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = new Error("MP no responde");
+    mockPaymentGet.mockRejectedValue(error);
+
+    await expect(handlePaymentWebhook("pay-falla")).resolves.toBeUndefined();
+
+    expect(businessAlerts.notifyPaymentWebhookFailed).toHaveBeenCalledWith(error, { paymentId: "pay-falla" });
+  });
+
   it("promueve la orden a confirmed cuando el pago está aprobado", async () => {
     const { order } = await createOrderWithProduct();
     mockPaymentGet.mockResolvedValue({

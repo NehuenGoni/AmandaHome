@@ -1,5 +1,6 @@
 import { Order } from "../models/Order.js";
 import { User } from "../models/User.js";
+import { notifyPaymentApproved, notifyPaymentWebhookFailed } from "./businessAlertService.js";
 import { sendOrderConfirmationEmail } from "./email/emailService.js";
 import { importOrderToCarrier } from "./orderService.js";
 import { fetchMerchantOrderPaymentIds, fetchPayment } from "./paymentService.js";
@@ -65,6 +66,7 @@ export async function handlePaymentWebhook(paymentId: string | undefined): Promi
     await order.save();
 
     if (shouldImportToCarrier) {
+      void notifyPaymentApproved({ orderNumber: order.orderNumber, total: order.total });
       // Sin bloquear la respuesta a Mercado Pago: si falla, el error queda en
       // la orden y el admin lo reintenta desde el detalle del pedido.
       importOrderToCarrier(order.id, { auto: true }).catch((err) => {
@@ -73,6 +75,7 @@ export async function handlePaymentWebhook(paymentId: string | undefined): Promi
     }
   } catch (err) {
     console.error("[webhook] error procesando notificación de pago:", err);
+    void notifyPaymentWebhookFailed(err, { paymentId });
   }
 }
 
@@ -92,5 +95,6 @@ export async function handleMerchantOrderWebhook(merchantOrderId: string | undef
     }
   } catch (err) {
     console.error("[webhook] error procesando notificación de merchant_order:", err);
+    void notifyPaymentWebhookFailed(err, { merchantOrderId });
   }
 }

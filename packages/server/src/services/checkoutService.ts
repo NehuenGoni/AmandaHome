@@ -9,6 +9,7 @@ import { Product } from "../models/Product.js";
 import { User } from "../models/User.js";
 import { BadRequestError, ConflictError, NotFoundError, ServiceUnavailableError } from "../utils/AppError.js";
 import type { CreateCheckoutInput } from "../validators/checkoutValidators.js";
+import { notifyLowStock } from "./businessAlertService.js";
 import { recordMovements, type StockChange } from "./inventoryService.js";
 import { createPaymentPreference, getPaymentDeadline } from "./paymentService.js";
 import { findAgency, quoteShipping, type ShippingItemInput } from "./shippingService.js";
@@ -254,6 +255,8 @@ export async function createOrderFromCart(
       session,
     );
   });
+
+  void notifyLowStock(stockChanges);
 
   return { order, checkoutUrl: preference.initPoint };
 }

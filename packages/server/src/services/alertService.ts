@@ -1,5 +1,6 @@
 import { env } from "../config/env.js";
 import { shouldAlert } from "../utils/alertThrottle.js";
+import { escapeHtml } from "../utils/escapeHtml.js";
 import { sendEmail, setEmailFailureHandler } from "./email/emailService.js";
 
 const ALERT_WINDOW_MS = 15 * 60 * 1000;
@@ -14,14 +15,6 @@ function alertRecipients(): string[] {
 /** Lo usa el handler de fallo del mailer para no alertar de una alerta que no pudo enviarse. */
 export function isAlertRecipient(email: string): boolean {
   return alertRecipients().includes(email.trim());
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function errorDetail(error: unknown): string {

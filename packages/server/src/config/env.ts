@@ -40,6 +40,10 @@ const envSchema = z.object({
   // Mail(s) del técnico que reciben avisos de errores críticos, separados por
   // coma. Sin esta variable no se envía ningún aviso.
   ALERT_EMAIL: z.string().optional(),
+  // Mail(s) de la dueña que reciben avisos de negocio (pagos acreditados,
+  // webhook de Mercado Pago fallido, stock bajo), separados por coma. Sin esta
+  // variable no se envía ninguno.
+  BUSINESS_ALERT_EMAIL: z.string().optional(),
 
   // Cotización y carga de envíos vía API MiCorreo (Correo Argentino). Sin
   // estas variables se usa un proveedor simulado en dev/test y el precio de
