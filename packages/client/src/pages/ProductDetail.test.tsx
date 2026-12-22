@@ -39,4 +39,16 @@ describe("ProductDetail", () => {
     );
     expect(screen.getByRole("heading", { level: 1, name: "Vela aromática" })).toBeInTheDocument();
   });
+
+  it("ofrece compartir el producto", () => {
+    vi.mocked(useProduct).mockReturnValue({ product, isLoading: false, error: null } as ReturnType<typeof useProduct>);
+    render(
+      <HelmetProvider>
+        <MemoryRouter>
+          <ProductDetail />
+        </MemoryRouter>
+      </HelmetProvider>,
+    );
+    expect(screen.getByRole("button", { name: /compartir/i })).toBeInTheDocument();
+  });
 });

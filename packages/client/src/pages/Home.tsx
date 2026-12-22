@@ -13,6 +13,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { trackContactClick, trackViewItemList } from "@/lib/analytics";
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from "@/lib/structuredData";
 import { capitalizeFirst } from "@/lib/text";
+import { ShareButton } from "@/components/share/ShareButton";
 
 export default function Home() {
   const { data, isLoading } = useProducts({ isFeatured: true, limit: 8 });
@@ -89,9 +90,12 @@ export default function Home() {
       <section className="flex flex-col gap-6">
         <div className="flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl text-text sm:text-4xl">Destacados</h2>
-          <Link to="/catalogo" className="text-lg font-medium text-accent-deep underline underline-offset-4 hover:text-text">
-            Ver todo
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+            <ShareButton path="/" title="Amanda Home & Deco" menu="below" />
+            <Link to="/catalogo" className="text-lg font-medium text-accent-deep underline underline-offset-4 hover:text-text">
+              Ver todo
+            </Link>
+          </div>
         </div>
         {isLoading ? <Spinner /> : <ProductGrid products={data?.items ?? []} />}
       </section>

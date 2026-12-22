@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Seo, truncateDescription } from "@/components/seo/Seo";
+import { ShareButton } from "@/components/share/ShareButton";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
@@ -124,6 +125,7 @@ export default function ProductDetail() {
           <h1 className="font-display text-3xl text-text">{capitalizeFirst(product.name)}</h1>
           {product.brand && <p className="mt-1 text-sm text-text-muted">{product.brand}</p>}
         </div>
+        <ShareButton path={`/productos/${product.slug}`} title={capitalizeFirst(product.name)} />
 
         {variant && (
           <p className="font-display text-2xl text-accent-deep">
