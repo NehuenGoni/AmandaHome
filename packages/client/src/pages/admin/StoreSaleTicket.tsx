@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useStoreSale } from "@/hooks/admin/useStoreSale";
 import { getShippingSettings } from "@/lib/shippingApi";
 import { PAYMENT_METHOD_LABELS, formatDateTime } from "@/lib/storeSaleLabels";
+import { capitalizeFirst } from "@/lib/text";
 
 /**
  * Ticket térmico de 80 mm. Vive fuera del AdminLayout para que al imprimir salga
@@ -67,7 +68,7 @@ export default function StoreSaleTicket() {
           {sale.items.map((item) => (
             <li key={item.variantSku}>
               <p>
-                {item.productName} ({item.attributeValue})
+                {capitalizeFirst(item.productName)} ({item.attributeValue})
               </p>
               <p className="flex justify-between">
                 <span>

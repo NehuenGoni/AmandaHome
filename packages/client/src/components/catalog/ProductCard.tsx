@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { getMinPrice, getTotalStock, hasPriceRange } from "@/lib/productPricing";
+import { capitalizeFirst } from "@/lib/text";
 
 export function ProductCard({ product }: { product: PublicProduct }) {
   const image = product.images[0];
@@ -38,7 +39,7 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-5">
-          <p className="font-display text-xl leading-snug text-text">{product.name}</p>
+          <p className="font-display text-xl leading-snug text-text">{capitalizeFirst(product.name)}</p>
           <p className="text-lg font-semibold text-accent-deep">
             {hasPriceRange(product) && <span className="text-text-muted">Desde </span>}
             <PriceTag cents={getMinPrice(product)} />

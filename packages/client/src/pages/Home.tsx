@@ -12,6 +12,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
 import { trackContactClick, trackViewItemList } from "@/lib/analytics";
 import { buildLocalBusinessJsonLd, buildWebSiteJsonLd } from "@/lib/structuredData";
+import { capitalizeFirst } from "@/lib/text";
 
 export default function Home() {
   const { data, isLoading } = useProducts({ isFeatured: true, limit: 8 });
@@ -78,7 +79,7 @@ export default function Home() {
                 to={`/categoria/${category.slug}`}
                 className="inline-flex min-h-12 items-center rounded-full border-2 border-field bg-surface px-6 py-2 text-base font-medium text-text transition-colors hover:border-accent-deep hover:bg-surface-alt"
               >
-                {category.name}
+                {capitalizeFirst(category.name)}
               </Link>
             ))}
           </div>

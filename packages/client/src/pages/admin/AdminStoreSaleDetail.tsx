@@ -20,6 +20,7 @@ import {
   formatDateTime,
 } from "@/lib/storeSaleLabels";
 import { voidStoreSale } from "@/lib/storeSalesApi";
+import { capitalizeFirst } from "@/lib/text";
 
 export default function AdminStoreSaleDetail() {
   const { id } = useParams<{ id: string }>();
@@ -77,7 +78,7 @@ export default function AdminStoreSaleDetail() {
               {sale.items.map((item) => (
                 <div key={item.variantSku} className="flex items-start justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-text">{item.productName}</p>
+                    <p className="text-sm font-medium text-text">{capitalizeFirst(item.productName)}</p>
                     <p className="text-xs text-text-muted">
                       {item.attributeName}: {item.attributeValue} · {item.quantity} × {formatMoney(item.unitPrice)}
                       {item.discount > 0 && ` · desc. ${formatMoney(item.discount)}`}

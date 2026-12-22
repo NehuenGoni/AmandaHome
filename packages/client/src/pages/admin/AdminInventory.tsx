@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
 import { useLowStock } from "@/hooks/admin/useLowStock";
 import { useStockMovements } from "@/hooks/admin/useStockMovements";
+import { capitalizeFirst } from "@/lib/text";
 
 const MOVEMENT_LABEL: Record<StockMovementType, string> = {
   purchase_in: "Ingreso por compra",
@@ -45,7 +46,7 @@ export default function AdminInventory() {
               {lowStock.map((item) => (
                 <div key={`${item.productId}-${item.variantSku}`} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div>
-                    <p className="text-sm font-medium text-text">{item.productName}</p>
+                    <p className="text-sm font-medium text-text">{capitalizeFirst(item.productName)}</p>
                     <p className="text-xs text-text-muted">
                       {item.attributeName}: {item.attributeValue} · SKU {item.variantSku}
                     </p>

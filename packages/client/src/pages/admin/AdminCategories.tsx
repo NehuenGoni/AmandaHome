@@ -12,6 +12,7 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { Spinner } from "@/components/ui/Spinner";
 import { useAdminCategories } from "@/hooks/admin/useAdminCategories";
 import { ApiError } from "@/lib/apiClient";
+import { capitalizeFirst } from "@/lib/text";
 import {
   createCategory,
   deleteCategory,
@@ -136,7 +137,7 @@ export default function AdminCategories() {
                   </button>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-text">{category.name}</p>
+                  <p className="text-sm font-medium text-text">{capitalizeFirst(category.name)}</p>
                   {category.parent && <p className="text-xs text-text-muted">Subcategoría</p>}
                 </div>
               </div>

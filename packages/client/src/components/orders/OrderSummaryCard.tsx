@@ -2,6 +2,7 @@ import type { Order } from "@amanda/shared";
 import { formatMoney, shippingMethodLabel, shippingServiceLabel } from "@amanda/shared";
 import { Card } from "@/components/ui/Card";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import { capitalizeFirst } from "@/lib/text";
 
 export function OrderSummaryCard({ order }: { order: Order }) {
   const service = order.shippingMethod === "pickup" ? undefined : shippingServiceLabel(order.shippingDetails?.service);
@@ -27,7 +28,7 @@ export function OrderSummaryCard({ order }: { order: Order }) {
                 <img src={item.image} alt="" className="size-12 rounded-lg object-cover" />
               )}
               <div>
-                <p className="text-sm font-medium text-text">{item.productName}</p>
+                <p className="text-sm font-medium text-text">{capitalizeFirst(item.productName)}</p>
                 <p className="text-xs text-text-muted">
                   {item.attributeName}: {item.attributeValue} · x{item.quantity}
                 </p>

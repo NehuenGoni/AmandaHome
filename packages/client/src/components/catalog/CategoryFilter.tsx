@@ -1,5 +1,6 @@
 import type { Category } from "@amanda/shared";
 import { cn } from "@/lib/utils";
+import { capitalizeFirst } from "@/lib/text";
 
 interface CategoryFilterProps {
   categories: Category[];
@@ -34,7 +35,7 @@ export function CategoryFilter({ categories, activeSlug, onSelect }: CategoryFil
               : "border-field bg-surface text-text hover:bg-surface-alt",
           )}
         >
-          {category.name}
+          {capitalizeFirst(category.name)}
         </button>
       ))}
     </div>

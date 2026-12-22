@@ -13,6 +13,7 @@ import { PAYMENT_METHOD_LABELS } from "@/lib/storeSaleLabels";
 import { createStoreSale } from "@/lib/storeSalesApi";
 import { cn } from "@/lib/utils";
 import { DiscountInput } from "./DiscountInput";
+import { capitalizeFirst } from "@/lib/text";
 
 interface PosCartPanelProps {
   cart: PosCartState;
@@ -104,7 +105,7 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
             <div key={line.variantSku} className="flex flex-col gap-3 px-4 py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-text">{line.productName}</p>
+                  <p className="truncate text-sm font-medium text-text">{capitalizeFirst(line.productName)}</p>
                   <p className="text-xs text-text-muted">
                     {line.attributeName}: {line.attributeValue} · {formatMoney(line.unitPrice)} c/u
                   </p>

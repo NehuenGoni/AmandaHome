@@ -88,4 +88,9 @@ describe("ProductCard", () => {
     );
     expect(screen.getByText("Sin stock")).toBeInTheDocument();
   });
+
+  it("muestra el nombre con mayúscula inicial aunque esté guardado en minúscula", () => {
+    renderCard(buildProduct({ name: "vela aromática" }));
+    expect(screen.getByText("Vela aromática")).toBeInTheDocument();
+  });
 });

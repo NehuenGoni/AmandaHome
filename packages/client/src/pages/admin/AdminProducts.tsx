@@ -13,6 +13,7 @@ import { useAdminProducts } from "@/hooks/admin/useAdminProducts";
 import { ApiError } from "@/lib/apiClient";
 import { archiveProduct, restoreProduct } from "@/lib/adminProductsApi";
 import { getMinPrice, getTotalStock, hasPriceRange } from "@/lib/productPricing";
+import { capitalizeFirst } from "@/lib/text";
 
 const PAGE_SIZE = 20;
 
@@ -118,7 +119,7 @@ export default function AdminProducts() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-text">{product.name}</p>
+                    <p className="truncate text-sm font-medium text-text">{capitalizeFirst(product.name)}</p>
                     <p className="text-xs text-text-muted">
                       {hasPriceRange(product) ? "Desde " : ""}
                       {formatMoney(getMinPrice(product))} · stock {getTotalStock(product)}

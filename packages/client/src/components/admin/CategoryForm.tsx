@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { ApiError } from "@/lib/apiClient";
 import type { CategoryInput } from "@/lib/adminCategoriesApi";
+import { capitalizeFirst } from "@/lib/text";
 
 interface CategoryFormProps {
   categories: Category[];
@@ -78,7 +79,7 @@ export function CategoryForm({ categories, initialValue, onSubmit, onCancel }: C
         <option value="">Ninguna</option>
         {parentOptions.map((category) => (
           <option key={category._id} value={category._id}>
-            {category.name}
+            {capitalizeFirst(category.name)}
           </option>
         ))}
       </Select>

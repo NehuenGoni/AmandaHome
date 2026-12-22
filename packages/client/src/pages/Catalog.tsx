@@ -11,6 +11,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { trackSearch, trackViewItemList } from "@/lib/analytics";
 import { buildBreadcrumbJsonLd } from "@/lib/structuredData";
 import NotFound from "./NotFound";
+import { capitalizeFirst } from "@/lib/text";
 
 const PAGE_SIZE = 12;
 
@@ -63,7 +64,7 @@ export default function Catalog() {
 
   if (categorySlug && !categoriesLoading && !activeCategory) return <NotFound />;
 
-  const title = activeCategory?.name ?? "Catálogo";
+  const title = activeCategory ? capitalizeFirst(activeCategory.name) : "Catálogo";
   const path = activeCategory ? `/categoria/${activeCategory.slug}` : "/catalogo";
   // Las búsquedas y las páginas > 1 duplican contenido: no se indexan, pero sí se siguen los links.
   const isFiltered = Boolean(search) || page > 1;

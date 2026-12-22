@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { PriceTag } from "@/components/ui/PriceTag";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import type { CartItemView } from "@/types/cart";
+import { capitalizeFirst } from "@/lib/text";
 
 interface CartItemRowProps {
   item: CartItemView;
@@ -27,7 +28,7 @@ export function CartItemRow({ item, onUpdateQuantity, onRemove }: CartItemRowPro
         <div className="flex items-start justify-between gap-2">
           <div>
             <Link to={`/productos/${item.slug}`} className="font-medium text-text hover:text-accent-deep">
-              {item.name}
+              {capitalizeFirst(item.name)}
             </Link>
             <p className="text-xs text-text-muted">
               {item.attributeName}: {item.attributeValue}

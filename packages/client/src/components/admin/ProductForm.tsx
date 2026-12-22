@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { useAdminCategories } from "@/hooks/admin/useAdminCategories";
 import { ApiError } from "@/lib/apiClient";
 import type { ProductInput } from "@/lib/adminProductsApi";
+import { capitalizeFirst } from "@/lib/text";
 
 interface ProductFormProps {
   initialValue?: Partial<ProductInput>;
@@ -91,7 +92,7 @@ export function ProductForm({ initialValue, onSubmit, submitLabel = "Guardar pro
           <option value="">Seleccionar…</option>
           {categories.map((category) => (
             <option key={category._id} value={category._id}>
-              {category.name}
+              {capitalizeFirst(category.name)}
             </option>
           ))}
         </Select>

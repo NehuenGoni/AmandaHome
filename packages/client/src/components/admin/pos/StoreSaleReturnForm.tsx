@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/apiClient";
 import { PAYMENT_METHOD_LABELS } from "@/lib/storeSaleLabels";
 import { returnStoreSaleItems } from "@/lib/storeSalesApi";
+import { capitalizeFirst } from "@/lib/text";
 
 interface StoreSaleReturnFormProps {
   sale: StoreSale;
@@ -68,7 +69,7 @@ export function StoreSaleReturnForm({ sale, onReturned }: StoreSaleReturnFormPro
           return (
             <div key={item.variantSku} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-text">{item.productName}</p>
+                <p className="truncate text-sm font-medium text-text">{capitalizeFirst(item.productName)}</p>
                 <p className="text-xs text-text-muted">
                   {item.attributeValue} · {left > 0 ? `se pueden devolver ${left}` : "ya devuelto"}
                 </p>

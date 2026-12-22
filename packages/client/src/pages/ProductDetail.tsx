@@ -16,6 +16,7 @@ import { trackAddToCart, trackViewItem } from "@/lib/analytics";
 import { cloudinaryUrl } from "@/lib/cloudinaryUrl";
 import { buildProductJsonLd } from "@/lib/structuredData";
 import NotFound from "./NotFound";
+import { capitalizeFirst } from "@/lib/text";
 
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -65,7 +66,7 @@ export default function ProductDetail() {
   return (
     <div className="grid gap-10 md:grid-cols-2">
       <Seo
-        title={product.name}
+        title={capitalizeFirst(product.name)}
         description={
           truncateDescription(product.description) ??
           `Comprá ${product.name} en Amanda Home & Deco. Envíos a todo el país y retiro en el local de Grand Bourg.`
@@ -120,7 +121,7 @@ export default function ProductDetail() {
 
       <div className="flex flex-col gap-5">
         <div>
-          <h1 className="font-display text-3xl text-text">{product.name}</h1>
+          <h1 className="font-display text-3xl text-text">{capitalizeFirst(product.name)}</h1>
           {product.brand && <p className="mt-1 text-sm text-text-muted">{product.brand}</p>}
         </div>
 

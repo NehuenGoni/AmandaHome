@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { useAdminProducts } from "@/hooks/admin/useAdminProducts";
 import { ApiError } from "@/lib/apiClient";
 import { lookupStoreProduct } from "@/lib/storeSalesApi";
+import { capitalizeFirst } from "@/lib/text";
 
 const SEARCH_DEBOUNCE_MS = 350;
 
@@ -120,7 +121,7 @@ export function PosProductSearch({ onSelect }: PosProductSearchProps) {
                   className="flex items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate font-medium text-text">{product.name}</span>
+                    <span className="block truncate font-medium text-text">{capitalizeFirst(product.name)}</span>
                     <span className="block text-xs text-text-muted">
                       {variant.attributeName}: {variant.attributeValue} · SKU {variant.sku} ·{" "}
                       {outOfStock ? "sin stock" : `stock ${variant.stock}`}
