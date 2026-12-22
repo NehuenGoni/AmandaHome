@@ -14,7 +14,7 @@ import {
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
+const ADMIN_LINKS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/ventas", label: "Punto de venta", icon: ScanBarcode, end: true },
   { to: "/admin/caja", label: "Caja", icon: Landmark, end: false },
@@ -28,14 +28,16 @@ const LINKS = [
   { to: "/admin/administradores", label: "Administradores", icon: UserCog, end: false },
 ];
 
-export function AdminNav() {
+/** Secciones del panel. En el layout de escritorio es la barra lateral; en mobile se usa dentro del menú desplegable. */
+export function AdminNav({ onNavigate, className }: { onNavigate?: () => void; className?: string }) {
   return (
-    <nav aria-label="Secciones del panel" className="flex gap-2 overflow-x-auto sm:flex-col sm:gap-1.5 sm:overflow-visible">
-      {LINKS.map((link) => (
+    <nav aria-label="Secciones del panel" className={cn("flex-col gap-1.5", className)}>
+      {ADMIN_LINKS.map((link) => (
         <NavLink
           key={link.to}
           to={link.to}
           end={link.end}
+          onClick={onNavigate}
           className={({ isActive }) =>
             cn(
               "flex min-h-13 shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-lg font-medium transition-colors",
