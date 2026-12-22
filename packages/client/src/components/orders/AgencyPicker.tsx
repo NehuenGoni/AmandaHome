@@ -1,5 +1,4 @@
 import type { ShippingAgency } from "@amanda/shared";
-import { PROVINCES } from "@amanda/shared";
 import { Loader2, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/Input";
@@ -8,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/apiClient";
 import { getAgencies } from "@/lib/shippingApi";
 import { cn } from "@/lib/utils";
+import { SORTED_PROVINCES } from "@/lib/provinces";
 
 /** Provincias como Buenos Aires tienen cientos de sucursales: se muestran unas pocas y se invita a buscar. */
 const MAX_VISIBLE = 25;
@@ -108,7 +108,7 @@ export function AgencyPicker({ provinceCode, onProvinceChange, selectedCode, onS
           <option value="" disabled>
             Elegí una provincia
           </option>
-          {PROVINCES.map((p) => (
+          {SORTED_PROVINCES.map((p) => (
             <option key={p.code} value={p.code}>
               {p.name}
             </option>

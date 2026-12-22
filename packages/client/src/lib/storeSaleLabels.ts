@@ -1,4 +1,5 @@
-import type { StorePaymentMethod, StoreSaleStatus } from "@amanda/shared";
+import { STORE_PAYMENT_METHODS, type StorePaymentMethod, type StoreSaleStatus } from "@amanda/shared";
+import { sortAlphabetically } from "./sortOptions";
 
 export const PAYMENT_METHOD_LABELS: Record<StorePaymentMethod, string> = {
   cash: "Efectivo",
@@ -6,6 +7,12 @@ export const PAYMENT_METHOD_LABELS: Record<StorePaymentMethod, string> = {
   credit: "Crédito",
   transfer: "Transferencia / QR",
 };
+
+/** Medios de pago en orden alfabético por su etiqueta, para mostrar en dropdowns. */
+export const SORTED_PAYMENT_METHODS: StorePaymentMethod[] = sortAlphabetically(
+  STORE_PAYMENT_METHODS,
+  (method) => PAYMENT_METHOD_LABELS[method],
+);
 
 export const STORE_SALE_STATUS_LABELS: Record<StoreSaleStatus, string> = {
   completed: "Completada",

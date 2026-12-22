@@ -10,6 +10,7 @@ import { useAdminCategories } from "@/hooks/admin/useAdminCategories";
 import { ApiError } from "@/lib/apiClient";
 import type { ProductInput } from "@/lib/adminProductsApi";
 import { capitalizeFirst } from "@/lib/text";
+import { sortAlphabetically } from "@/lib/sortOptions";
 
 interface ProductFormProps {
   initialValue?: Partial<ProductInput>;
@@ -90,7 +91,7 @@ export function ProductForm({ initialValue, onSubmit, submitLabel = "Guardar pro
           onChange={(e) => set("category", e.target.value)}
         >
           <option value="">Seleccionar…</option>
-          {categories.map((category) => (
+          {sortAlphabetically(categories, (category) => capitalizeFirst(category.name)).map((category) => (
             <option key={category._id} value={category._id}>
               {capitalizeFirst(category.name)}
             </option>

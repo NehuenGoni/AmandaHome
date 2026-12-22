@@ -1,4 +1,4 @@
-import { STORE_PAYMENT_METHODS, formatMoney, type StorePaymentMethod, type StoreSale } from "@amanda/shared";
+import { formatMoney, type StorePaymentMethod, type StoreSale } from "@amanda/shared";
 import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/Input";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/apiClient";
-import { PAYMENT_METHOD_LABELS } from "@/lib/storeSaleLabels";
+import { PAYMENT_METHOD_LABELS, SORTED_PAYMENT_METHODS } from "@/lib/storeSaleLabels";
 import { returnStoreSaleItems } from "@/lib/storeSalesApi";
 import { capitalizeFirst } from "@/lib/text";
 
@@ -94,7 +94,7 @@ export function StoreSaleReturnForm({ sale, onReturned }: StoreSaleReturnFormPro
           value={refundMethod}
           onChange={(e) => setRefundMethod(e.target.value as StorePaymentMethod)}
         >
-          {STORE_PAYMENT_METHODS.map((method) => (
+          {SORTED_PAYMENT_METHODS.map((method) => (
             <option key={method} value={method}>
               {PAYMENT_METHOD_LABELS[method]}
             </option>

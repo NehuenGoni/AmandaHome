@@ -1,4 +1,4 @@
-import { STORE_PAYMENT_METHODS, formatMoney, type StorePaymentMethod, type StoreSaleStatus } from "@amanda/shared";
+import { formatMoney, type StorePaymentMethod, type StoreSaleStatus } from "@amanda/shared";
 import { Receipt, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import { useStoreSales } from "@/hooks/admin/useStoreSales";
 import {
   PAYMENT_METHOD_LABELS,
+  SORTED_PAYMENT_METHODS,
   STORE_SALE_STATUS_LABELS,
   STORE_SALE_STATUS_TONES,
   formatDateTime,
@@ -64,7 +65,7 @@ export default function AdminStoreSales() {
           onChange={(e) => resetPageThen(setPaymentMethod)(e.target.value as StorePaymentMethod | "")}
         >
           <option value="">Todos</option>
-          {STORE_PAYMENT_METHODS.map((method) => (
+          {SORTED_PAYMENT_METHODS.map((method) => (
             <option key={method} value={method}>
               {PAYMENT_METHOD_LABELS[method]}
             </option>

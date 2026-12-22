@@ -1,4 +1,3 @@
-import { PROVINCES } from "@amanda/shared";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -6,6 +5,7 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/apiClient";
 import type { AddressInput } from "@/lib/usersApi";
+import { SORTED_PROVINCES } from "@/lib/provinces";
 
 interface AddressFormProps {
   initialValue?: Partial<AddressInput>;
@@ -73,7 +73,7 @@ export function AddressForm({ initialValue, onSubmit, onCancel, submitLabel = "G
           <option value="" disabled>
             Elegí una provincia
           </option>
-          {PROVINCES.map((province) => (
+          {SORTED_PROVINCES.map((province) => (
             <option key={province.code} value={province.name}>
               {province.name}
             </option>

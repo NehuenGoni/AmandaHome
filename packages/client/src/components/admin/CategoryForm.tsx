@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { ApiError } from "@/lib/apiClient";
 import type { CategoryInput } from "@/lib/adminCategoriesApi";
 import { capitalizeFirst } from "@/lib/text";
+import { sortAlphabetically } from "@/lib/sortOptions";
 
 interface CategoryFormProps {
   categories: Category[];
@@ -50,7 +51,10 @@ export function CategoryForm({ categories, initialValue, onSubmit, onCancel }: C
     }
   }
 
-  const parentOptions = categories.filter((c) => c._id !== initialValue?._id);
+  const parentOptions = sortAlphabetically(
+    categories.filter((c) => c._id !== initialValue?._id),
+    (c) => capitalizeFirst(c.name),
+  );
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
