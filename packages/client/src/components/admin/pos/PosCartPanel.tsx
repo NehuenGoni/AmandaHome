@@ -119,7 +119,7 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
                   <Trash2 className="size-4" />
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <QuantityStepper
                   size="sm"
                   value={line.quantity}
@@ -192,7 +192,7 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
               aria-pressed={paymentMethod === method}
               onClick={() => setPaymentMethod(method)}
               className={cn(
-                "h-11 rounded-xl border text-sm font-medium transition-colors",
+                "min-h-11 rounded-xl border px-2 py-2 text-sm font-medium leading-tight transition-colors",
                 paymentMethod === method
                   ? "border-primary bg-primary text-on-primary"
                   : "border-border bg-surface text-text hover:bg-surface-alt",
@@ -207,11 +207,11 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
       {isCash ? (
         <div className="flex flex-col gap-2">
           <MoneyInput label="Efectivo recibido" value={cashReceived} onChange={setCashReceived} />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <button
               type="button"
               onClick={() => setCashReceived(totals.total)}
-              className="rounded-full bg-surface-alt px-3 py-1 text-xs text-text hover:bg-border"
+              className="whitespace-nowrap rounded-full bg-surface-alt px-3 py-1 text-xs text-text hover:bg-border"
             >
               Monto exacto
             </button>
@@ -236,7 +236,7 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
         />
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input
           label="Cliente (opcional)"
           placeholder="Consumidor final"
@@ -255,8 +255,8 @@ export function PosCartPanel({ cart, totals, dispatch, onSold }: PosCartPanelPro
 
       {error && <InlineMessage tone="error">{error}</InlineMessage>}
 
-      <div className="flex gap-3">
-        <Button type="submit" size="lg" className="flex-1" isLoading={isSubmitting} disabled={!canCharge}>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="submit" size="lg" className="sm:flex-1" isLoading={isSubmitting} disabled={!canCharge}>
           Cobrar {formatMoney(totals.total)}
         </Button>
         <Button type="button" variant="ghost" size="lg" onClick={() => dispatch({ type: "clear" })}>

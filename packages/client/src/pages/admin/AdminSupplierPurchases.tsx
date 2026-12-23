@@ -22,7 +22,7 @@ export default function AdminSupplierPurchases() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl text-text">Compras a proveedores</h1>
         {!showForm && (
           <Button onClick={() => setShowForm(true)}>
@@ -54,7 +54,7 @@ export default function AdminSupplierPurchases() {
         <>
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {data.items.map((purchase) => (
-              <div key={purchase._id} className="flex items-center justify-between gap-3 px-5 py-4">
+              <div key={purchase._id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-4">
                 <div>
                   <p className="text-sm font-medium text-text">{purchase.supplierName}</p>
                   <p className="text-xs text-text-muted">

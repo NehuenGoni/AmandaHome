@@ -105,7 +105,7 @@ export function SupplierPurchaseForm({ onCreated }: { onCreated: () => void }) {
               onChange={(selection) => updateRow(index, { selection })}
               onClear={() => updateRow(index, { selection: null })}
             />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 items-end gap-3">
               <Input
                 label="Cantidad"
                 type="number"

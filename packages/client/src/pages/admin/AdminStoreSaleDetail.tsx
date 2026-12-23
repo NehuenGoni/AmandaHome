@@ -71,7 +71,7 @@ export default function AdminStoreSaleDetail() {
         <Badge tone={STORE_SALE_STATUS_TONES[sale.status]}>{STORE_SALE_STATUS_LABELS[sale.status]}</Badge>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-6">
           <Card className="p-0">
             <div className="divide-y divide-border">

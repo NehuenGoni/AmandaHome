@@ -67,7 +67,7 @@ export function ProductForm({ initialValue, onSubmit, submitLabel = "Guardar pro
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Input label="Nombre" required value={values.name} onChange={(e) => set("name", e.target.value)} />
         <Input
           label="Slug (opcional)"
@@ -83,7 +83,7 @@ export function ProductForm({ initialValue, onSubmit, submitLabel = "Guardar pro
         onChange={(e) => set("description", e.target.value)}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select
           label="Categoría"
           required

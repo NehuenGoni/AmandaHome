@@ -47,7 +47,7 @@ export default function AdminStoreSales() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl text-text">Ventas del local</h1>
         <Link to="/admin/ventas">
           <Button>
@@ -56,7 +56,7 @@ export default function AdminStoreSales() {
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input label="Desde" type="date" value={from} onChange={(e) => resetPageThen(setFrom)(e.target.value)} />
         <Input label="Hasta" type="date" value={to} onChange={(e) => resetPageThen(setTo)(e.target.value)} />
         <Select
@@ -96,7 +96,7 @@ export default function AdminStoreSales() {
               <Link
                 key={sale._id}
                 to={`/admin/ventas/${sale._id}`}
-                className="flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-alt"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-4 transition-colors hover:bg-surface-alt"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-text">

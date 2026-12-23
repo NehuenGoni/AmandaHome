@@ -36,7 +36,7 @@ export default function AdminInventory() {
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-2xl text-text">Inventario</h1>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-3">
           <h2 className="font-display text-lg text-text">Stock bajo</h2>
           {loadingLowStock ? (
@@ -44,7 +44,7 @@ export default function AdminInventory() {
           ) : lowStock.length > 0 ? (
             <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {lowStock.map((item) => (
-                <div key={`${item.productId}-${item.variantSku}`} className="flex items-center justify-between gap-3 px-5 py-3">
+                <div key={`${item.productId}-${item.variantSku}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-3">
                   <div>
                     <p className="text-sm font-medium text-text">{capitalizeFirst(item.productName)}</p>
                     <p className="text-xs text-text-muted">
@@ -73,7 +73,7 @@ export default function AdminInventory() {
         ) : movements && movements.items.length > 0 ? (
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {movements.items.map((movement) => (
-              <div key={movement._id} className="flex items-center justify-between gap-3 px-5 py-3">
+              <div key={movement._id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-3">
                 <div>
                   <p className="text-sm font-medium text-text">SKU {movement.variantSku}</p>
                   <p className="text-xs text-text-muted">

@@ -20,7 +20,7 @@ export default function AdminPos() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl text-text">Punto de venta</h1>
         <Link to="/admin/ventas/historial">
           <Button variant="secondary">
@@ -47,7 +47,7 @@ export default function AdminPos() {
       ) : lastSale ? (
         <PosSaleSuccess sale={lastSale} onNewSale={() => setLastSale(null)} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_420px]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_420px]">
           <PosProductSearch onSelect={(product) => dispatch({ type: "add", product })} />
           <Card className="lg:sticky lg:top-6">
             <PosCartPanel cart={state} totals={totals} dispatch={dispatch} onSold={setLastSale} />

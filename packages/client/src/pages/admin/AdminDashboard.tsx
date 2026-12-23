@@ -26,7 +26,7 @@ export default function AdminDashboard() {
         <Spinner />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <StatCard
               icon={Store}
               label={
@@ -66,7 +66,7 @@ export default function AdminDashboard() {
                   <Link
                     key={order._id}
                     to={`/admin/pedidos/${order._id}`}
-                    className="flex items-center justify-between gap-3 px-6 py-5 transition-colors hover:bg-surface-alt"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 py-5 transition-colors hover:bg-surface-alt"
                   >
                     <div>
                       <p className="text-sm font-medium text-text">Pedido #{order.orderNumber}</p>

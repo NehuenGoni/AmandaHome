@@ -64,7 +64,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:gap-10 sm:grid-cols-[17rem_1fr]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 lg:gap-10 sm:grid-cols-[17rem_1fr]">
           <AdminNav className="hidden sm:flex" />
           <div className="min-w-0">
             <PageTransition>

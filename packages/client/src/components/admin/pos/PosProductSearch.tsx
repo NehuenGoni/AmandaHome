@@ -94,7 +94,7 @@ export function PosProductSearch({ onSelect }: PosProductSearchProps) {
         <Input
           ref={inputRef}
           aria-label="Escanear código o buscar producto"
-          placeholder="Escaneá un código de barras o buscá por nombre / SKU…"
+          placeholder="Escaneá o buscá un producto…"
           className="pl-10"
           value={query}
           onChange={(e) => {

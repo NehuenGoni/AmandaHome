@@ -27,7 +27,7 @@ export default function AdminCashRegister() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl text-text">Caja</h1>
         {session && (
           <Link to="/admin/ventas">
@@ -43,11 +43,13 @@ export default function AdminCashRegister() {
       {isLoading ? (
         <Spinner />
       ) : session ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
           <Card>
-            <div className="mb-2 flex items-center justify-between gap-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="font-display text-lg text-text">Caja abierta</p>
-              <Badge tone="support">Desde {formatDateTime(session.openedAt)}</Badge>
+              <Badge tone="support" wrap>
+                Desde {formatDateTime(session.openedAt)}
+              </Badge>
             </div>
             <CashSessionSummary session={session} />
             {session.movements.length > 0 && (
@@ -109,7 +111,7 @@ export default function AdminCashRegister() {
             <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {closedSessions.map((closed) => (
                 <details key={closed._id} className="group px-5 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <div>
                       <p className="text-sm font-medium text-text">
                         {formatDateTime(closed.openedAt)} → {closed.closedAt ? formatDateTime(closed.closedAt) : ""}

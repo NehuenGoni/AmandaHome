@@ -37,7 +37,7 @@ export function CashMovementForm({ onAdded }: { onAdded: (session: CashSession) 
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Select label="Tipo" value={type} onChange={(e) => setType(e.target.value as CashMovementType)}>
           <option value="out">Egreso (retiro, gasto)</option>
           <option value="in">Ingreso (cambio, aporte)</option>

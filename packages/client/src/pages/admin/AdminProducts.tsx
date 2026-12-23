@@ -60,7 +60,7 @@ export default function AdminProducts() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-2xl text-text">Productos</h1>
         <Link
           to="/admin/productos/nuevo"
@@ -106,7 +106,7 @@ export default function AdminProducts() {
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {data.items.map((product) => (
               <div key={product._id} className="flex items-center justify-between gap-3 px-5 py-4">
-                <Link to={`/admin/productos/${product._id}`} className="flex min-w-0 items-center gap-3">
+                <Link to={`/admin/productos/${product._id}`} className="flex min-w-0 flex-1 items-center gap-3">
                   {product.images[0] ? (
                     <img
                       src={product.images[0].url}

@@ -69,7 +69,7 @@ export function ProductVariantsEditor({
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Input
                 label="SKU"
                 required
@@ -93,7 +93,7 @@ export function ProductVariantsEditor({
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MoneyInput
                 label="Precio de venta"
                 value={variant.price}
@@ -122,7 +122,7 @@ export function ProductVariantsEditor({
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Input
                 label="Peso en gramos"
                 type="number"
@@ -156,7 +156,7 @@ export function ProductVariantsEditor({
               Peso y medidas del paquete: se usan para cotizar el envío. Si no se cargan, se usa un paquete
               genérico configurado en Envíos.
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label="Código de barras (opcional)"
                 value={variant.barcode ?? ""}

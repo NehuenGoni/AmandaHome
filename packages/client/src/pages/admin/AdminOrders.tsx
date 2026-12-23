@@ -78,7 +78,7 @@ export default function AdminOrders() {
               <Link
                 key={order._id}
                 to={`/admin/pedidos/${order._id}`}
-                className="flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-alt"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-4 transition-colors hover:bg-surface-alt"
               >
                 <div>
                   <p className="text-sm font-medium text-text">Pedido #{order.orderNumber}</p>

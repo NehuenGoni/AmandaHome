@@ -59,7 +59,7 @@ export default function AdminShipping() {
       <h1 className="font-display text-2xl text-text">Envíos</h1>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
             <p className="font-display text-lg text-text">Retiro en el local</p>
             <p className="text-sm text-text-muted">El cliente no necesita cargar una dirección.</p>
@@ -74,7 +74,7 @@ export default function AdminShipping() {
           </label>
         </div>
         {settings.pickup.enabled && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               label="Dirección del local"
               value={settings.pickup.address ?? ""}
@@ -97,7 +97,7 @@ export default function AdminShipping() {
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
             <p className="font-display text-lg text-text">Envío a domicilio (Correo Argentino)</p>
             <p className="text-sm text-text-muted">
@@ -115,7 +115,7 @@ export default function AdminShipping() {
           </label>
         </div>
         {settings.home.enabled && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <MoneyInput
               label="Precio de respaldo (Clásico)"
               value={settings.home.fallbackCost}
@@ -126,7 +126,7 @@ export default function AdminShipping() {
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
             <p className="font-display text-lg text-text">Retiro en sucursal de Correo</p>
             <p className="text-sm text-text-muted">
@@ -162,7 +162,7 @@ export default function AdminShipping() {
               </span>
             </span>
           </label>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
               label="Código postal de origen"
               value={settings.originPostalCode}
@@ -173,7 +173,7 @@ export default function AdminShipping() {
       )}
 
       <Card className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div>
             <p className="font-display text-lg text-text">Envío gratis desde un monto</p>
             <p className="text-sm text-text-muted">Aplica al servicio Clásico. El Expreso se cobra siempre.</p>
@@ -204,7 +204,7 @@ export default function AdminShipping() {
         <p className="text-sm text-text-muted">
           Se usa para cotizar productos que todavía no tienen peso ni medidas cargadas.
         </p>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Input
             label="Peso en gramos"
             type="number"
